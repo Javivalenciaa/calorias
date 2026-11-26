@@ -1134,8 +1134,9 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:6px 4px;
     [7, 14, 28].forEach(function (n) { var sl = C.slope(ws, add(today, -n), today); out['rate' + n] = sl ? sl.perDay * 7 : null; });
     out.rate = out.rate14 != null ? out.rate14 : (out.rate28 != null ? out.rate28 : null);   // kg/semana (regresión, no el ruido de un día)
     var raw = ws.filter(function (w) { return w.d >= add(today, -14); });
-    if (raw.length >= 3 && out.rate != null) {                                                 // ruido típico: desviación del peso respecto a la recta
-      var sl = C.slope(ws, add(today, -14), today), x0 = raw[0].d, my = mean(raw.map(function (w) { return w.kg; })), mx = mean(raw.map(function (w) { return diff(x0, w.d); }));
+    var sl14 = C.slope(ws, add(today, -14), today);                                            // puede ser null (pocos pesajes o menos de 10 días de rango)
+    if (sl14 && raw.length >= 3) {                                                             // ruido típico: desviación del peso respecto a la recta
+      var sl = sl14, x0 = raw[0].d, my = mean(raw.map(function (w) { return w.kg; })), mx = mean(raw.map(function (w) { return diff(x0, w.d); }));
       var res = raw.map(function (w) { return w.kg - (my + sl.perDay * (diff(x0, w.d) - mx)); });
       out.noise = Math.sqrt(mean(res.map(function (x) { return x * x; })));
     }
